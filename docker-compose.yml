@@ -5,21 +5,18 @@ services:
     restart: unless-stopped
     environment:
       PORT: "8080"
-      # Fíjate que el host ahora es 'postgres' (el de ~/infra), usuario 'postgres' y tu contraseña real
       DATABASE_URL: postgres://postgres:CambiaEstaClavePostgres123!@postgres:5432/nexo?sslmode=disable
       JWT_SECRET: pon-aqui-una-clave-larga-y-segura
-      # Aquí pones el dominio de DuckDNS donde abrirás el frontend (con https)
-      ALLOWED_ORIGIN: https://go-login.duckdns.org
+      ALLOWED_ORIGIN: https://duckdns.org
     expose:
       - "8080"
 
-  # Si tu frontend también va en Docker, agrégalo aquí:
   frontend:
     container_name: nexo-frontend
     build: ./frontend
     restart: unless-stopped
     expose:
-      - "80" # O "5173" / "3000" según el puerto interno de tu contenedor frontend
+      - "80"
 
 networks:
   default:
