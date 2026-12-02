@@ -1,24 +1,27 @@
 services:
-  db:
-    image: postgres:16-alpine
-    environment:
-      POSTGRES_USER: nexo
-      POSTGRES_PASSWORD: nexo
-      POSTGRES_DB: nexo
-    ports: ["5432:5432"]
-    volumes: [pgdata:/var/lib/postgresql/data]
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U nexo"]
-      interval: 3s
-      retries: 10
   api:
+    container_name: nexo-api
     build: ./backend
+    restart: unless-stopped
     environment:
-      DATABASE_URL: postgres://nexo:nexo@db:5432/nexo?sslmode=disable
-      JWT_SECRET: cambia-este-secreto-en-produccion
-      ALLOWED_ORIGIN: http://localhost:5173
-    ports: ["8080:8080"]
-    depends_on:
-      db: { condition: service_healthy }
-volumes:
-  pgdata:
+      PORT: "8080"
+      # Fíjate que el host ahora es 'postgres' (el de ~/infra), usuario 'postgres' y tu contraseña real
+      DATABASE_URL: postgres://postgres:CambiaEstaClavePostgres123!@postgres:5432/nexo?sslmode=disable
+      JWT_SECRET: pon-aqui-una-clave-larga-y-segura
+      # Aquí pones el dominio de DuckDNS donde abrirás el frontend (con https)
+      ALLOWED_ORIGIN: https://go-login.duckdns.org
+    expose:
+      - "8080"
+
+  # Si tu frontend también va en Docker, agrégalo aquí:
+  frontend:
+    container_name: nexo-frontend
+    build: ./frontend
+    restart: unless-stopped
+    expose:
+      - "80" # O "5173" / "3000" según el puerto interno de tu contenedor frontend
+
+networks:
+  default:
+    external: true
+    name: devops-net
