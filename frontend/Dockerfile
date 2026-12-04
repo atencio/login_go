@@ -5,7 +5,7 @@ COPY package*.json ./
 RUN npm ci
 COPY . .
 # Si usas Vite, asegúrate de pasar la URL de tu API en producción:
-ARG VITE_API_URL=https://duckdns.org
+ARG VITE_API_URL=https://go-login.duckdns.org/api
 ENV VITE_API_URL=$VITE_API_URL
 RUN npm run build
 # Etapa 2: Servir con Nginx ligero
